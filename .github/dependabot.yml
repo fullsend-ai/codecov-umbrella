@@ -1,3 +1,6 @@
+# Docker updates are intentionally not enabled: the Red Hat images build from
+# the Containerfiles on the mirror's `internal` branch, not from the upstream
+# Dockerfiles on `main`.
 version: 2
 updates:
   - package-ecosystem: "pip"
@@ -18,3 +21,22 @@ updates:
       interval: "weekly"
       day: "sunday"
     open-pull-requests-limit: 0 # Security updates only
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # Minor/patch action bumps are routine; major bumps stay separate.
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # fullsend references its reusable workflows at @main today, so there is
+      # nothing for Dependabot to bump. Keep the ignore so a future SHA or tag
+      # pin does not produce a PR against the fullsend-managed scaffold.
+      - dependency-name: "fullsend-ai/fullsend"
